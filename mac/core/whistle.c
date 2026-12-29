@@ -100,6 +100,7 @@ static bool read_program(struct Program* out) {
       return false;
     }
     *out = program_slots[gen % PROGRAM_SLOTS];
+    atomic_thread_fence(memory_order_acquire);
     // If the writer got PROGRAM_SLOTS ahead of us while we were copying, the
     // slot we read was being overwritten underneath us.  Take the newer one.
     unsigned now = atomic_load_explicit(&program_gen, memory_order_acquire);
@@ -324,7 +325,8 @@ void whistle_publish_stream(bool running,
                             const char* input_name,
                             const char* output_name,
                             bool split_devices) {
-  atomic_fetch_add_explicit(&stream_info.gen, 1, memory_order_release);
+  atomic_fetch_add_explicit(&stream_info.gen, 1, memory_order_acq_rel);
+  atomic_thread_fence(memory_order_seq_cst);
 
   stream_info.running = running;
   stream_info.sample_rate = sample_rate;
@@ -357,6 +359,7 @@ void whistle_status(struct WhistleStatus* out) {
     out->split_devices = stream_info.split_devices;
     memcpy(out->input_name, stream_info.input_name, sizeof(out->input_name));
     memcpy(out->output_name, stream_info.output_name, sizeof(out->output_name));
+    atomic_thread_fence(memory_order_acquire);
 
     if (atomic_load_explicit(&stream_info.gen, memory_order_acquire) == before) {
       break;
