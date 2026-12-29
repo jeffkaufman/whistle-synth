@@ -23,14 +23,30 @@ zeros-linux: zeros.c
 zeros-mac: zeros.c
 	gcc $(MAC_FLAGS) zeros.c -o zeros-mac -std=c99 -Wall
 
+# The control files the run targets below read: not in git, since they're
+# rewritten as you play, so made here if they're missing, at where a new
+# checkout used to find them.
+STATE = device-index current-voice current-volume current-gate \
+        current-fifth current-sustain
+device-index current-fifth:
+	echo 0 > $@
+current-voice:
+	echo 5 > $@
+current-volume:
+	echo 8 > $@
+current-gate:
+	echo 2 > $@
+current-sustain:
+	echo 1 > $@
+
 pa: paex_read_write_wire.c
 	gcc $(MAC_FLAGS) paex_read_write_wire.c -o paex_read_write_wire -std=c99 -Wall
 
-run-linux: zeros-linux
+run-linux: zeros-linux $(STATE)
 	./zeros-linux \
     $(CURDIR)/device-index $(CURDIR)/current-voice $(CURDIR)/current-volume $(CURDIR)/current-gate
 
-run-mac: zeros-mac
+run-mac: zeros-mac $(STATE)
 	./zeros-mac \
     $(CURDIR)/device-index $(CURDIR)/current-voice $(CURDIR)/current-volume $(CURDIR)/current-gate
 
@@ -50,11 +66,11 @@ zeros2-mac: $(AUDIO_SRC)
 zeros2-offline: offline.c $(DSP)
 	gcc offline.c $(DSP) -o zeros2-offline -lm $(WARN) -O2
 
-run2-linux: zeros2-linux
+run2-linux: zeros2-linux $(STATE)
 	./zeros2-linux \
     $(CURDIR)/device-index $(CURDIR)/current-voice $(CURDIR)/current-volume $(CURDIR)/current-gate $(CURDIR)/current-fifth $(CURDIR)/current-sustain
 
-run2-mac: zeros2-mac
+run2-mac: zeros2-mac $(STATE)
 	./zeros2-mac \
     $(CURDIR)/device-index $(CURDIR)/current-voice $(CURDIR)/current-volume $(CURDIR)/current-gate $(CURDIR)/current-fifth $(CURDIR)/current-sustain
 

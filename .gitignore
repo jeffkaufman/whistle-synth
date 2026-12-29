@@ -22,3 +22,13 @@ mac/build/
 mac/WhistleSynth.xcodeproj/xcuserdata/
 mac/WhistleSynth.xcodeproj/project.xcworkspace/xcuserdata/
 .DS_Store
+
+# Where the controls are right now, which the command-line build reads and
+# kbd.py writes as you play: state, not source.  `make run2-mac` and the
+# other run targets make any that are missing.
+current-fifth
+current-gate
+current-sustain
+current-voice
+current-volume
+device-index
